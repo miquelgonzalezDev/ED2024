@@ -1,7 +1,7 @@
 import cfg
 import os
 import VideoFiles
-
+import VideoID
 def testVideoFiles():
     vf = VideoFiles.VideoFiles()
     # Primera recarga
@@ -17,5 +17,16 @@ def testVideoFiles():
     print("Previous files (2nd load): ", vf.previous_files)
     print("Files added (2nd load): ", vf.files_added())
     print("Files removed (2nd load): ", vf.files_removed())
-
 testVideoFiles()
+def testVideoID():
+    vi = VideoID.VideoID()
+    # Genera un UUID para un archivo
+    uuid = vi.generate_uuid(cfg.MP4_DEFAULT)
+    print("UUID for {}: {}".format(cfg.MP4_DEFAULT, uuid))
+    # Obtiene el UUID del archivo
+    print("UUID for {}: {}".format(cfg.MP4_DEFAULT, vi.get_uuid(cfg.MP4_DEFAULT)))
+    # Elimina el UUID del archivo
+    print("Removed UUID for {}: {}".format(cfg.MP4_DEFAULT, vi.remove_uuid(uuid)))
+    # Obtiene el UUID del archivo
+    print("UUID for {}: {}".format(cfg.MP4_DEFAULT, vi.get_uuid(cfg.MP4_DEFAULT)))
+testVideoID()

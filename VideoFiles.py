@@ -23,3 +23,10 @@ class VideoFiles:
     def files_removed(self) -> list:
         """Retorna una lista de archivos que se han eliminado desde la última recarga."""
         return list(self.previous_files - self.current_files)
+
+    def __str__(self):
+        return str(self.current_files)
+    def __iter__(self):
+        return iter(self.current_files)
+    def __len__(self):
+        return len(self.current_files)
