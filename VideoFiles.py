@@ -8,7 +8,7 @@ class VideoFiles:
 
     def reload_fs(self, path: str):
         """Recarga la lista de archivos MP4 desde el sistema de archivos."""
-        self.previous_files = self.current_files
+        self.previous_files = self.current_files.copy()
         self.current_files = set()
         for root, _, files in os.walk(path):
             for file in files:
