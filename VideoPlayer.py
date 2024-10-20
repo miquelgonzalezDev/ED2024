@@ -1,6 +1,5 @@
 import cfg
 import uuid
-import eyed3
 
 
 class VideoPlayer:
