@@ -1,8 +1,9 @@
 import cfg
 import uuid
 
-
 class VideoID:
+    __slots__ = ['__fileUUID']
+
     def __init__(self):
         self.__fileUUID = {}
 
@@ -19,8 +20,8 @@ class VideoID:
         canonical_path = cfg.get_canonical_pathfile(file)
         file_uuid = uuid.uuid5(uuid.NAMESPACE_URL, canonical_path)
         if str(file_uuid) in self.__fileUUID.values():
-            print("ERROR: UUID ja existent")
-            return
+            print("ERROR: UUID ya existente")
+            return None
         self.__fileUUID[canonical_path] = str(file_uuid)
         return str(file_uuid)
 
