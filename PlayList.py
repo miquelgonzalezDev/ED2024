@@ -72,3 +72,6 @@ class PlayList:
 
     def __str__(self):
         return f"PlayList with {len(self.videos)} videos: {self.videos}"
+    
+    def __repr__(self):
+        return f"PlayList({self.videos})"  # Representing list of video UUIDs

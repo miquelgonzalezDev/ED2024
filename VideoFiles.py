@@ -53,6 +53,9 @@ class VideoFiles:
                 removedFiles.append(vellFile)
 
         return removedFiles
+    
+    def __repr__(self):
+        return f"VideoFiles({self.__nouFiles})"  # Representing list of new files
 
     def __str__(self) -> str:
         return str(self.__nouFiles)

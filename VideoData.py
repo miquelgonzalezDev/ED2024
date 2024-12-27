@@ -4,6 +4,7 @@ import math
 
 from GrafHash import GrafHash
 from ElementData import ElementData
+
 class VideoData:
     def __init__(self):
         self.graph = GrafHash()
@@ -80,3 +81,6 @@ class VideoData:
 
     def __iter__(self):
         return iter(self.graph)
+    
+    def __repr__(self):
+        return f"VideoData(graph={repr(self.graph)})"

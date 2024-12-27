@@ -6,6 +6,9 @@ class VideoID:
 
     def __init__(self):
         self.__fileUUID = {}
+    
+    def __repr__(self):
+        return f"VideoID({self.__fileUUID})"  # Representing file UUIDs
 
     def __len__(self) -> int:
         return len(self.__fileUUID)

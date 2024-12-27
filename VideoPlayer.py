@@ -5,6 +5,9 @@ import time
 class VideoPlayer:
     def __init__(self, video_data):
         self.video_data = video_data  # Assumes video_data is an instance of VideoData
+    
+    def __repr__(self):
+        return f"VideoPlayer(video_data={repr(self.video_data)})"
 
     def print_video(self, uuid: str):
         if not uuid:

@@ -3,6 +3,9 @@ from VideoData import VideoData
 class SearchMetadata:
     def __init__(self, video_data: VideoData):
         self.video_data = video_data
+    
+    def __repr__(self):
+        return f"SearchMetadata(video_data={repr(self.video_data)})"
 
     def duration(self, min_duration: int, max_duration: int) -> list:
         result = []

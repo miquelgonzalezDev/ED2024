@@ -13,7 +13,10 @@ class ElementData:
         self.__date = date
         self.__comment = comment
         self.__duration = duration
-
+    
+    def __repr__(self):
+        return f"ElementData(filename={self.__fileName}, title={self.__title}, artist={self.__artist}, album={self.__album})"
+        
     def __eq__(self, other):
         return self.__fileName == other.fileName
 
