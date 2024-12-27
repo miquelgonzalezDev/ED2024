@@ -5,13 +5,13 @@ class VideoFiles:
     __slots__ = "__ROOT", "__nouFiles", "__vellFiles"
 
     def __init__(self):
-        # Lista ACTUALIZADA de archivos MP3
+        # Lista ACTUALIZADA de archivos MP4
         self.__nouFiles = []
-        # Lista ANTIGUA de archivos MP3
+        # Lista ANTIGUA de archivos MP4
         self.__vellFiles = []
 
     def reload_fs(self, path: str) -> None:
-        # Actualiza la lista de archivos MP3
+        # Actualiza la lista de archivos MP4
         self.__vellFiles = []  # Limpia la lista ANTIGUA de archivos
 
         # La lista que antes era ACTUALIZADA pasa a ser UNA LISTA ANTIGUA
@@ -27,7 +27,7 @@ class VideoFiles:
             # Recorre los archivos del directorio correspondiente
             for archivo in files:
                 # Comprueba si el archivo es formato mp3 y lo añade a la lista
-                if archivo[-4:] == ".mp3":
+                if archivo[-4:] == ".mp4":
                     # Encuentra la ruta del archivo relativa al subdirectorio del ROOT
                     file = os.path.join(actualRoot, archivo)
                     self.__nouFiles.append(file)
