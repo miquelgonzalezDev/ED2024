@@ -1,45 +1,64 @@
-import cfg
-import uuid
+import vlc
+import time
 
 
 class VideoPlayer:
+    def __init__(self, video_data):
+        self.video_data = video_data  # Assumes video_data is an instance of VideoData
 
-    def __init__(self, video_data=None, video_id = None):
-        self.video_data = video_data
-        self.video_id = video_id
+    def print_video(self, uuid: str):
+        if not uuid:
+            return
 
+        if uuid not in self.video_data.data:
+            print(f"Error: UUID '{uuid}' does not exist.")
+            return
 
-    def print_video(self, uuid:str):
-        title = self.video_data.get_title(uuid)
-        genre = self.video_data.get_genre(uuid)
-        duration = self.video_data.get_duration(uuid)
-        artist = self.video_data.get_artist(uuid)
-        composer = self.video_data.get_composer(uuid)
-        date = self.video_data.get_date(uuid)
-        album = self.video_data.get_album(uuid)
-        comment = self.video_data.get_comment(uuid)
+        metadata = self.video_data.data[uuid]["metadata"]
+        if not metadata:
+            print(f"No metadata available for UUID '{uuid}'.")
+            return
 
-        print("Title:", title)
-        print("Genre:", genre)
-        print("Duration:", duration)
-        print("Artist:", artist)
-        print("Date:", date)
-        print("Composer:", composer)
-        print("Album:", album)
-        print("Comment:", comment)
+        print("Video Metadata:")
+        for field, value in metadata.items():
+            print(f"{field.capitalize()}: {value}")
+        return metadata
 
-    def play_file(self, file:str):
-        print("Loading file:", file)
-        pass
+    def play_file(self, file: str):
+        """Play the video file asynchronously."""
+        if not file or not isinstance(file, str):
+            print("Error: Invalid file path.")
+            return
 
-    def play_video(self, uuid:str, mode:int):
+        try:
+            player = vlc.MediaPlayer(file)
+            player.play()
+            time.sleep(1)  # Allow player to initialize
+            while player.is_playing():
+                time.sleep(1)  # Wait until the video finishes playing
+            player.stop()
+            return True
+        except Exception as e:
+            print(f"Error playing file '{file}': {e}")
+            return
+
+    def play_video(self, uuid: str, mode: int):
+        if uuid not in self.video_data.data:
+            print(f"Error: UUID '{uuid}' does not exist.")
+            return
+
+        file = self.video_data.data[uuid]["file"]
+        if not file:
+            print(f"Error: No file associated with UUID '{uuid}'.")
+            return
+
         if mode == 0:
-            self.print_video(uuid)
+            return self.print_video(uuid)
         elif mode == 1:
-            file = self.video_data.metadata[uuid]["file"]
-            self.play_file(file)
+            self.print_video(uuid)
+            return self.play_file(file)
         elif mode == 2:
-            video = self.video_data.metadata[uuid]["file"]
-            print("Playing video:", video)
-
-
+            return self.play_file(file)
+        else:
+            print(f"Error: Invalid mode '{mode}'.")
+            return None

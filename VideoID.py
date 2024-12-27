@@ -1,35 +1,34 @@
 import cfg
+import uuid
+
 
 class VideoID:
     def __init__(self):
-        self.uuid_map = {}
+        self.__fileUUID = {}
 
-    def generate_uuid(self, file_path: str) -> str:
-        """Genera un identificador único a partir del nombre del archivo."""
-        canonical_path = cfg.get_canonical_pathfile(file_path)
-        uuid = cfg.get_uuid(canonical_path)
-        self.uuid_map[canonical_path] = uuid
-        return uuid
+    def __len__(self) -> int:
+        return len(self.__fileUUID)
 
-    def get_uuid(self, file_path: str) -> str:
-        """Retorna el UUID d'un path."""
-        canonical_path = cfg.get_canonical_pathfile(file_path)
-        return self.uuid_map.get(canonical_path, "")
+    def __str__(self) -> str:
+        return str(self.__fileUUID)
 
-    def remove_uuid(self, uuid: str) -> bool:
-        """Elimina el UUID d'un path."""
-        for path, stored_uuid in list(self.uuid_map.items()):
-            if stored_uuid == uuid:
-                del self.uuid_map[path]
-                return True
-        return False
-    @property
-    def uuids(self):
-        return self.uuid_map
-
-    def __str__(self):
-        return str(self.uuid_map)
     def __iter__(self):
-        return iter(self.uuid_map)
-    def __len__(self):
-        return len(self.uuid_map)
+        return iter(self.__fileUUID)
+
+    def generate_uuid(self, file: str) -> str:
+        canonical_path = cfg.get_canonical_pathfile(file)
+        file_uuid = uuid.uuid5(uuid.NAMESPACE_URL, canonical_path)
+        if str(file_uuid) in self.__fileUUID.values():
+            print("ERROR: UUID ja existent")
+            return
+        self.__fileUUID[canonical_path] = str(file_uuid)
+        return str(file_uuid)
+
+    def get_uuid(self, file: str) -> str:
+        return self.__fileUUID.get(cfg.get_canonical_pathfile(file), None)
+
+    def remove_uuid(self, uuid_str: str):
+        for file, uuid2 in list(self.__fileUUID.items()):
+            if uuid2 == uuid_str:
+                del self.__fileUUID[file]
+                break
