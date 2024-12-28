@@ -16,9 +16,14 @@ class ElementData:
     
     def __repr__(self):
         return f"ElementData(filename={self.__fileName}, title={self.__title}, artist={self.__artist}, album={self.__album})"
-        
+    
     def __eq__(self, other):
+        if not isinstance(other, ElementData):
+            return False
         return self.__fileName == other.fileName
+                
+    def __ne__(self, other):
+        return not self.__eq__(other)
 
     def __lt__(self, other):
         return self.__fileName < other.fileName

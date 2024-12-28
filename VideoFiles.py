@@ -62,6 +62,10 @@ class VideoFiles:
 
     def __len__(self) -> int:
         return len(self.__nouFiles)
+    
+    def __iter__(self):
+        # Make VideoFiles iterable (iterating over new files)
+        return iter(self.__nouFiles)
 
     def newFiles(self) -> iter:
         # Permite iterar sobre los archivos de la lista Actualizada

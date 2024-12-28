@@ -1,11 +1,15 @@
 import vlc
 import time
-
+from VideoData import VideoData
 
 class VideoPlayer:
-    def __init__(self, video_data):
-        self.video_data = video_data  # Assumes video_data is an instance of VideoData
-    
+    def __init__(self, video_data: VideoData):
+        try:
+            self.video_data = video_data  # Assumes video_data is an instance of VideoData
+        except Exception as e:
+            self.video_data = None
+            raise NotImplementedError(f"Error initializing VideoPlayer: {e}")
+        
     def __repr__(self):
         return f"VideoPlayer(video_data={repr(self.video_data)})"
 
@@ -46,7 +50,8 @@ class VideoPlayer:
             return True
         except Exception as e:
             print(f"Error playing file '{file}': {e}")
-            return False
+            return 
+    
 
     def play_video(self, uuid: str, mode: int):
         if uuid not in self.video_data.graph:

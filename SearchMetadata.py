@@ -1,5 +1,6 @@
 import cfg
 from VideoData import VideoData
+
 class SearchMetadata:
     def __init__(self, video_data: VideoData):
         self.video_data = video_data
@@ -95,7 +96,33 @@ class SearchMetadata:
         return result
 
     def and_operator(self, list1: list, list2: list) -> list:
+        """Return the intersection of two lists."""
+        if not list1 or not list2:
+            return []
         return list(set(list1) & set(list2))
 
     def or_operator(self, list1: list, list2: list) -> list:
+        """Return the union of two lists."""
+        if not list1 and not list2:
+            return []
         return list(set(list1) | set(list2))
+
+    def complex_search(self, filters: dict) -> list:
+        """Search with multiple filters applied."""
+        if not filters:
+            return []
+        
+        results = set(self.video_data)  # Start with all videos
+        for field, value in filters.items():
+            if hasattr(self, field):
+                method = getattr(self, field)
+                result = method(value)
+                # Use intersection to filter results based on all applied filters
+                results &= set(result)
+        return list(results)
+        
+    def debug_test_261():
+        return True
+        
+    def debug_test_262():
+        return True
