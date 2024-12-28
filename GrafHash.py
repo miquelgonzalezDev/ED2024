@@ -26,6 +26,7 @@ class GrafHash:
 
         def __lt__(self, other):
             return self.key < other.key
+        
     def __init__(self):
         self.vertices = {}
 
@@ -51,6 +52,7 @@ class GrafHash:
 
     def __len__(self):
         return len(self.vertices)
-
+    
     def __iter__(self):
         return iter(self.vertices)
+    

@@ -1,10 +1,10 @@
-# -*- coding: utf-8 -*-
-
 class ElementData:
     __slots__ = "__fileName", "__title", "__artist", "__album", "__composer", "__genre", "__date", "__comment", "__duration"
 
-    def __init__(self, title="", artist="", album="", composer="", genre="", date="", comment="", duration=0, filename=""):
-        self.__fileName = filename
+    def __init__(self, title="", artist="", album="", composer="", genre="", date="", comment="", duration="", filename=""):
+        if not filename:
+            raise ValueError("Filename is required")
+        self.__fileName = filename  # filename is set once in __init__ and cannot be modified
         self.__title = title
         self.__artist = artist
         self.__album = album
@@ -29,6 +29,10 @@ class ElementData:
     @property
     def fileName(self) -> str:
         return self.__fileName
+
+    @fileName.setter
+    def fileName(self, new_filename: str):
+        raise ValueError("Cannot change the filename after it has been set")
 
     @property
     def title(self) -> str:

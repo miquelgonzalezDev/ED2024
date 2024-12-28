@@ -11,19 +11,22 @@ class VideoPlayer:
 
     def print_video(self, uuid: str):
         if not uuid:
+            print("Error: UUID is empty.")
             return
 
-        if uuid not in self.video_data.data:
+        # Check if the video exists in the video_data
+        if uuid not in self.video_data.graph:
             print(f"Error: UUID '{uuid}' does not exist.")
             return
 
-        metadata = self.video_data.data[uuid]["metadata"]
+        # Get metadata from the video_data
+        metadata = self.video_data.get_metadata(uuid)
         if not metadata:
             print(f"No metadata available for UUID '{uuid}'.")
             return
 
         print("Video Metadata:")
-        for field, value in metadata.items():
+        for field, value in metadata.__dict__.items():  # Print all properties of ElementData
             print(f"{field.capitalize()}: {value}")
         return metadata
 
@@ -31,7 +34,7 @@ class VideoPlayer:
         """Play the video file asynchronously."""
         if not file or not isinstance(file, str):
             print("Error: Invalid file path.")
-            return
+            return False
 
         try:
             player = vlc.MediaPlayer(file)
@@ -43,20 +46,21 @@ class VideoPlayer:
             return True
         except Exception as e:
             print(f"Error playing file '{file}': {e}")
-            return
+            return False
 
     def play_video(self, uuid: str, mode: int):
-        if uuid not in self.video_data.data:
+        if uuid not in self.video_data.graph:
             print(f"Error: UUID '{uuid}' does not exist.")
             return
 
-        file = self.video_data.data[uuid]["file"]
+        file = self.video_data.get_filename(uuid)
         if not file:
             print(f"Error: No file associated with UUID '{uuid}'.")
             return
 
+        # Handle the play modes
         if mode == 0:
-            return self.print_video(uuid)
+            return self.play_all_videos()
         elif mode == 1:
             self.print_video(uuid)
             return self.play_file(file)
@@ -65,3 +69,18 @@ class VideoPlayer:
         else:
             print(f"Error: Invalid mode '{mode}'.")
             return None
+
+    def play_all_videos(self):
+        """Plays all videos in the collection."""
+        if not self.video_data.graph:
+            print("No videos to play.")
+            return
+
+        for uuid in self.video_data.graph:
+            file = self.video_data.get_filename(uuid)
+            if file:
+                print(f"Playing video: {uuid}")
+                self.play_file(file)
+            else:
+                print(f"Error: No file associated with UUID '{uuid}'.")
+        return True
