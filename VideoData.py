@@ -5,6 +5,7 @@ import math
 from GrafHash import GrafHash
 from ElementData import ElementData
 
+
 class VideoData:
     def __init__(self):
         self.graph = GrafHash()
@@ -18,7 +19,7 @@ class VideoData:
     def remove_video(self, uuid: str):
         if uuid in self.graph:
             del self.graph[uuid]
-    
+
     def load_metadata(self, uuid: str):
         if uuid in self.graph:
             file = self.graph[uuid].fileName
@@ -78,11 +79,11 @@ class VideoData:
 
     def __len__(self):
         return len(self.graph)
-    
+
     def __iter__(self):
         # The iterator now returns the file paths of the videos
         for vertex in self.graph:
             yield self.graph[vertex].fileName
-    
+
     def __repr__(self):
         return f"VideoData(graph={repr(self.graph)})"

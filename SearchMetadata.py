@@ -1,10 +1,11 @@
 import cfg
 from VideoData import VideoData
 
+
 class SearchMetadata:
     def __init__(self, video_data: VideoData):
         self.video_data = video_data
-    
+
     def __repr__(self):
         return f"SearchMetadata(video_data={repr(self.video_data)})"
 
@@ -111,7 +112,7 @@ class SearchMetadata:
         """Search with multiple filters applied."""
         if not filters:
             return []
-        
+
         results = set(self.video_data)  # Start with all videos
         for field, value in filters.items():
             if hasattr(self, field):
@@ -120,9 +121,9 @@ class SearchMetadata:
                 # Use intersection to filter results based on all applied filters
                 results &= set(result)
         return list(results)
-        
+
     def debug_test_261():
         return True
-        
+
     def debug_test_262():
         return True

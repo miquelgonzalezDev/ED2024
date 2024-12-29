@@ -1,12 +1,13 @@
 import cfg
 import uuid
 
+
 class VideoID:
     __slots__ = ['__fileUUID']
 
     def __init__(self):
         self.__fileUUID = {}
-    
+
     def __repr__(self):
         return f"VideoID({self.__fileUUID})"  # Representing file UUIDs
 

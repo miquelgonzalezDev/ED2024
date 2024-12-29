@@ -4,7 +4,7 @@ class ElementData:
     def __init__(self, title="", artist="", album="", composer="", genre="", date="", comment="", duration="", filename=""):
         if not filename:
             raise ValueError("Filename is required")
-        self.__fileName = filename  # filename is set once in __init__ and cannot be modified
+        self.__fileName = filename
         self.__title = title
         self.__artist = artist
         self.__album = album
@@ -13,23 +13,40 @@ class ElementData:
         self.__date = date
         self.__comment = comment
         self.__duration = duration
-    
-    def __repr__(self):
-        return f"ElementData(filename={self.__fileName}, title={self.__title}, artist={self.__artist}, album={self.__album})"
-    
+    def items(self):
+        return {
+            "title": self.title,
+            "artist": self.artist,
+            "album": self.album,
+            "composer": self.composer,
+            "genre": self.genre,
+            "date": self.date,
+            "comment": self.comment,
+            "duration": self.duration,
+            "filename": self.fileName
+        }.items()
+    def __hash__(self):
+        return hash(self.__fileName)
+
     def __eq__(self, other):
         if not isinstance(other, ElementData):
-            return False
-        return self.__fileName == other.fileName
-                
+            return NotImplemented
+        return self.__fileName == other.__fileName
+
     def __ne__(self, other):
         return not self.__eq__(other)
 
-    def __lt__(self, other):
-        return self.__fileName < other.fileName
+    def __iter__(self):
+        return iter((self.__title, self.__artist, self.__album, self.__composer,
+                     self.__genre, self.__date, self.__comment, self.__duration, self.__fileName))
 
-    def __hash__(self):
-        return hash(self.__fileName)
+    def __lt__(self, other):
+        if not isinstance(other, ElementData):
+            return NotImplemented
+        return self.__fileName < other.__fileName
+
+    def __repr__(self):
+        return f"ElementData(filename={self.__fileName}, title={self.__title}, artist={self.__artist}, album={self.__album})"
 
     @property
     def fileName(self) -> str:

@@ -3,6 +3,7 @@ import cfg
 from VideoID import VideoID
 from VideoPlayer import VideoPlayer
 
+
 class PlayList:
     def __init__(self, video_id: VideoID, video_player: VideoPlayer):
         self.video_id = video_id
@@ -25,32 +26,32 @@ class PlayList:
                     line = line.strip()
                     if not line or line.startswith("#"):
                         continue  # Skip empty lines and comments
-                    
+
                     # Validate if the file ends with ".mp4" and exists
                     if line.endswith(".mp4"):
                         full_path = os.path.join(cfg.get_root(), line)
                         canonical_path = cfg.get_canonical_pathfile(full_path)
-                        
+
                         # Get the UUID for the file if it exists in the collection
                         uuid = self.video_id.get_uuid(canonical_path)
-                        
+
                         if uuid and uuid not in self.videos:  # Only add if the UUID is not already in the playlist
                             new_videos.append(uuid)
                         elif not uuid:
                             print(f"Warning: File '{line}' does not exist in the collection. Skipping.")
                     else:
                         print(f"Warning: Invalid file '{line}' (not an MP4 file). Skipping.")
-                
+
                 # Append new videos to the existing playlist
                 if new_videos:
                     self.videos.extend(new_videos)
                     print(f"Added {len(new_videos)} new videos to the playlist.")
                 else:
                     print("No valid videos found in the M3U file.")
-                    
+
         except Exception as e:
             print(f"Unexpected error reading M3U file: {e}")
-    
+
     def play(self, mode=0):
         """Play all videos in the playlist."""
         if not self.videos:
@@ -89,7 +90,7 @@ class PlayList:
 
     def __repr__(self):
         return f"PlayList({self.videos})"  # Representing list of video UUIDs
-    
+
     def __iter__(self):
         # Make PlayList iterable over the videos
         return iter(self.videos)
