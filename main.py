@@ -68,11 +68,19 @@ def main():
 
     for file in video_files.newFiles():
         uuid = video_id.generate_uuid(file)
+        print(uuid, "uuid")
+        print(video_id.get_uuid(file), "get_uuid")
         print(f"Archivo: {file} -> UUID: {uuid}")
         video_data.add_video(uuid, file)
 
     # 3. Cargar metadatos
     print("\nCargando metadatos...")
+
+    # Agregar un dato falso
+    fake_uuid = "123e4567-e89b-12d3-a456-426614174000"
+    fake_file = "fake_video.mp4"
+    video_data.add_video(fake_uuid, fake_file)
+    print(f"Archivo falso: {fake_file} -> UUID: {fake_uuid}")
 
     for uuid in video_data.graph.keys():
         try:
@@ -92,42 +100,81 @@ def main():
     print("\nUUIDs en el grafo:")
     for uuid in video_data.graph.keys():
         print(uuid)
+
     # 5. Pruebas de VideoPlayer
     print("\nPruebas de VideoPlayer:")
-
+    """
     if video_data.graph:
         first_uuid = next(iter(video_data.graph.keys()))
         print(f"Imprimiendo metadatos del primer vídeo (UUID: {first_uuid})...")
         video_player.print_video(first_uuid)
-        sleep(2)
 
         print("\nReproduciendo el primer vídeo en modo 0 (solo metadatos)...")
-        sleep(2)
         video_player.play_video(first_uuid, mode=0)
-        sleep(2)
 
         print("\nReproduciendo el primer vídeo en modo 1 (metadatos y reproducción)...")
         video_player.play_video(first_uuid, mode=1)
-        sleep(2)
 
         print("\nReproduciendo el primer vídeo en modo 2 (solo reproducción)...")
         video_player.play_video(first_uuid, mode=2)
-        sleep(2)
-
+    """
     # 6. Pruebas de PlayList
     print("\nPruebas de PlayList:")
+    print("\nPruebas de carga de archivo M3U en PlayList:")
+
+    # Generate M3U file based on detected video files
+    m3u_file_path = "sample_playlist.m3u"
+    with open(m3u_file_path, "w", encoding="utf-8") as f:
+        f.write("#EXTM3U\n")
+        for file in video_files.newFiles():
+            if file.endswith(".mp4"):
+                f.write(f"{file}\n")
+
+    playlist.load_file(m3u_file_path)
+    print(f"PlayList después de cargar el archivo M3U contiene {len(playlist)} videos.")
+    print(playlist)
     if video_data.graph:
         first_uuid = next(iter(video_data.graph.keys()))
-        playlist.add_video(first_uuid)
+        playlist.add_video_at_end(first_uuid)
         print(f"PlayList contiene {len(playlist)} videos.")
-        playlist.play_all()
+        #playlist.play()
 
     # 7. Pruebas de SearchMetadata
     print("\nPruebas de SearchMetadata:")
     if video_data.graph:
-        first_uuid = next(iter(video_data.graph.keys()))
-        results = search_metadata.search_by_title(video_data.get_title(first_uuid))
-        print(f"Resultados de búsqueda por título: {results}")
+        #use a random uuid for the testing
+        import random
+        first_uuid = random.choice(list(video_data.graph.keys()))  # Use a random UUID for the testing
+
+        title = video_data.get_title(first_uuid)
+        album = video_data.get_album(first_uuid)
+        artist = video_data.get_artist(first_uuid)
+        composer = video_data.get_composer(first_uuid)
+        genre = video_data.get_genre(first_uuid)
+        date = video_data.get_date(first_uuid)
+        comment = video_data.get_comment(first_uuid)
+        duration = video_data.get_duration(first_uuid)
+
+
+
+        results_title = search_metadata.title(title)
+        results_album = search_metadata.album(album)
+        results_artist = search_metadata.artist(artist)
+        results_composer = search_metadata.composer(composer)
+        results_genre = search_metadata.genre(genre)
+        results_date = search_metadata.date(date)
+        results_comment = search_metadata.comment(comment)
+        results_duration = search_metadata.duration(duration, duration)
+
+        print(f"Resultados de búsqueda por título: {results_title}")
+        print(f"Resultados de búsqueda por álbum: {results_album}")
+        print(f"Resultados de búsqueda por artista: {results_artist}")
+        print(f"Resultados de búsqueda por compositor: {results_composer}")
+        print(f"Resultados de búsqueda por género: {results_genre}")
+        print(f"Resultados de búsqueda por fecha: {results_date}")
+        print(f"Resultados de búsqueda por comentario: {results_comment}")
+        print(f"Resultados de búsqueda por duración: {results_duration}")
+
 
 if __name__ == "__main__":
     main()

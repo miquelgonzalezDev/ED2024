@@ -1,7 +1,9 @@
 class ElementData:
-    __slots__ = ["__fileName", "__title", "__artist", "__album", "__composer", "__genre", "__date", "__comment", "__duration"]
+    __slots__ = ["__fileName", "__title", "__artist", "__album", "__composer", "__genre", "__date", "__comment",
+                 "__duration"]
 
-    def __init__(self, title="", artist="", album="", composer="", genre="", date="", comment="", duration="", filename=""):
+    def __init__(self, title="", artist="", album="", composer="", genre="", date="", comment="", duration="",
+                 filename=""):
         # Ensure filename is provided during initialization
         if not filename:
             raise ValueError("Filename is required")
@@ -14,23 +16,23 @@ class ElementData:
         self.__date = date
         self.__comment = comment
         self.__duration = duration
-    
+
     def __repr__(self):
         return f"ElementData(filename={self.__fileName}, title={self.__title}, artist={self.__artist}, album={self.__album})"
-    
+
     def __str__(self):
         return (f"ElementData(filename={self.__fileName}, "
                 f"title={self.__title}, artist={self.__artist}, "
                 f"album={self.__album}, composer={self.__composer}, "
                 f"genre={self.__genre}, date={self.__date}, "
                 f"comment={self.__comment}, duration={self.__duration})")
-    
+
     def __eq__(self, other):
         # Ensure comparison works based on filename
         if not isinstance(other, ElementData):
             return False
         return self.__fileName == other.fileName
-                
+
     def __ne__(self, other):
         return not self.__eq__(other)
 

@@ -5,40 +5,41 @@ import math
 from GrafHash import GrafHash
 from ElementData import ElementData
 
+
 class VideoData:
     __slots__ = ["graph"]
-    
+
     def __init__(self):
         self.graph = GrafHash()
 
     def add_video(self, uuid: str, file: str):
         if not uuid or not file:
-            return
-        element = ElementData(filename=file)
-        self.graph.insert_vertex(uuid, element)
+            return None
+        #check if the file exists
+
+        self.graph.insert_vertex(uuid, ElementData(filename=file))
+
 
     def remove_video(self, uuid: str):
         if uuid in self.graph:
             del self.graph[uuid]
-    
+
     def load_metadata(self, uuid: str):
         if uuid in self.graph:
             file = self.graph[uuid].fileName
             if os.path.exists(file):
                 try:
                     tag = TinyTag.get(file)
-                    element = ElementData(
-                        title=tag.title if tag.title else "",
-                        artist=tag.artist if tag.artist else "",
-                        album=tag.album if tag.album else "",
-                        composer=tag.composer if hasattr(tag, 'composer') and tag.composer else "",
-                        genre=tag.genre if tag.genre else "",
-                        date=tag.year if tag.year else "",
-                        comment=tag.comment if tag.comment else "",
-                        duration=int(math.ceil(tag.duration)) if tag.duration else 0,
-                        filename=file
-                    )
-                    self.graph.insert_vertex(uuid, element)
+                    element = self.graph[uuid]
+                    element.title = tag.title if tag.title else element.title
+                    element.artist = tag.artist if tag.artist else element.artist
+                    element.album = tag.album if tag.album else element.album
+                    element.composer = tag.composer if hasattr(tag, 'composer') and tag.composer else element.composer
+                    element.genre = tag.genre if tag.genre else element.genre
+                    element.date = tag.year if tag.year else element.date
+                    element.comment = tag.comment if tag.comment else element.comment
+                    element.duration = int(math.ceil(tag.duration)) if tag.duration else element.duration
+                    element.fileName = file
                 except Exception as e:
                     print(f"Error loading metadata for UUID {uuid}: {e}")
 
@@ -91,14 +92,14 @@ class VideoData:
 
     def __len__(self):
         return len(self.graph)
-    
+
     def __iter__(self):
         for vertex in self.graph:
             yield self.graph[vertex].fileName
-    
+
     def __repr__(self):
         return f"VideoData(graph={repr(self.graph)})"
-    
+
     def __str__(self):
         video_files = [self.graph[vertex].fileName for vertex in self.graph]
         return f"VideoData with {len(self.graph)} videos: {video_files}"
