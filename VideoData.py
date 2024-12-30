@@ -1,10 +1,13 @@
 import os
+from importlib.metadata import metadata
+
 from tinytag import TinyTag
 import math
 
 from GrafHash import GrafHash
 from ElementData import ElementData
 import cfg
+
 
 class VideoData:
     __slots__ = ["graph"]
@@ -15,13 +18,12 @@ class VideoData:
     def add_video(self, uuid: str, file: str):
         if not uuid or not file:
             return None
-        if not isinstance(uuid, str) or not isinstance(file, str):
-            raise ValueError("UUID and file must be strings")
-
-
+        if not isinstance(file, str):
+            return None
         file = os.path.join(cfg.get_root(), file)
         element = ElementData(filename=file)
         self.graph.insert_vertex(uuid, element)
+
     def remove_video(self, uuid: str):
         if uuid in self.graph:
             del self.graph[uuid]
@@ -29,9 +31,12 @@ class VideoData:
     def load_metadata(self, uuid: str):
         if uuid in self.graph:
             file = self.graph[uuid].fileName
-            if os.path.exists(file):
+            file = os.path.join(cfg.get_root(), file)
+            metadata = TinyTag.get(file)
+
+            if metadata:
                 try:
-                    metadata = TinyTag.get(file)
+
                     element = self.graph[uuid]
                     element.duration = int(math.ceil(metadata.duration)) if metadata.duration else element.duration
                     element.title = metadata.title if metadata.title else "None"
@@ -41,8 +46,12 @@ class VideoData:
                     element.genre = metadata.genre if metadata.genre else "None"
                     element.date = metadata.year if metadata.year else "None"
                     element.comment = metadata.comment if metadata.comment else "None"
+
                 except Exception as e:
                     print(f"Error loading metadata for UUID {uuid}: {e}")
+            else:
+                self.remove_video(uuid)
+
     def get_metadata(self, uuid: str):
         # Ensure the UUID exists in the graph
         if uuid not in self.graph:
