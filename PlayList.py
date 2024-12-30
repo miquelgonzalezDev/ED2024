@@ -23,28 +23,31 @@ class PlayList:
 
         if not os.path.exists(file):
             raise FileNotFoundError(f"The file '{file}' does not exist.")
-
+        if not file.endswith('.m3u'):
+            return
         try:
-            with open(file, "r", encoding="utf-8") as f:
+            with open(file, "r", encoding="utf-8",errors="ignore") as f:
                 new_videos = []
                 for line in f:
                     line = line.strip()
-                    if not line or line.startswith("#"):
-                        continue  # Skip empty lines and comments
 
                     # Validate if the file ends with ".mp4" and exists
-                    if line.endswith(".mp4"):
-                        VideoName = line
-                        print(VideoName, "VideoName")
-                        # Get the UUID for the file if it exists in the collection
-                        uuid = self.__video_id.get_uuid(VideoName)
-                        print(uuid, "uuid")
-                        if uuid not in self.__videos:  # Only add if the UUID is not already in the playlist
-                            new_videos.append(uuid)
-                        elif not uuid:
-                            print(f"Warning: File '{line}' does not exist in the collection. Skipping.")
-                    else:
-                        print(f"Warning: Invalid file '{line}' (not an MP4 file). Skipping.")
+                    if not line.startswith("#"):
+                        if line.endswith(".mp4"):
+                            VideoName = line
+                            print(VideoName, "VideoName")
+                            # Get the UUID for the file if it exists in the collection
+
+                            uuid = self.__video_id.get_uuid(VideoName)
+                            print(uuid, "uuid")
+                            if uuid:
+                                if uuid not in self.__videos:
+                                    if uuid not in new_videos:# Only add if the UUID is not already in the playlist
+                                        new_videos.append(uuid)
+                                if uuid in self.__videos:
+                                    print(f"Warning: Video with UUID '{uuid}' is already in the playlist. Skipping.")
+                        else:
+                            print(f"Warning: Invalid file '{line}' (not an MP4 file). Skipping.")
 
                 # Append new videos to the existing playlist
                 if new_videos:
