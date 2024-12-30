@@ -27,7 +27,7 @@ class PlayList:
             return
         try:
             with open(file, "r", encoding="utf-8",errors="ignore") as f:
-                new_videos = []
+                self.__videos = []
                 for line in f:
                     line = line.strip()
 
@@ -42,20 +42,13 @@ class PlayList:
                             print(uuid, "uuid")
                             if uuid:
                                 if uuid not in self.__videos:
-                                    if uuid not in new_videos:# Only add if the UUID is not already in the playlist
-                                        new_videos.append(uuid)
+                                    self.__videos.append(uuid)
                                 if uuid in self.__videos:
                                     print(f"Warning: Video with UUID '{uuid}' is already in the playlist. Skipping.")
                         else:
                             print(f"Warning: Invalid file '{line}' (not an MP4 file). Skipping.")
 
-                # Append new videos to the existing playlist
-                if new_videos:
-                    print(new_videos, "new_videos")
-                    self.__videos.extend(new_videos)
-                    print(f"Added {len(new_videos)} new videos to the playlist.")
-                else:
-                    print("No valid videos found in the M3U file.")
+
 
         except Exception as e:
             print(f"Unexpected error reading M3U file: {e}")
