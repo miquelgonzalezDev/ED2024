@@ -1,9 +1,8 @@
 import cfg
 import os
 
-
 class VideoFiles:
-    __slots__ = "__ROOT", "__nouFiles", "__vellFiles"
+    __slots__ = ["__ROOT", "__nouFiles", "__vellFiles"]
 
     def __init__(self):
         # Lista ACTUALIZADA de archivos MP4
@@ -54,7 +53,7 @@ class VideoFiles:
                 removedFiles.append(vellFile)
 
         return removedFiles
-
+    
     def __repr__(self):
         return f"VideoFiles({self.__nouFiles})"  # Representing list of new files
 
@@ -63,7 +62,7 @@ class VideoFiles:
 
     def __len__(self) -> int:
         return len(self.__nouFiles)
-
+    
     def __iter__(self):
         # Make VideoFiles iterable (iterating over new files)
         return iter(self.__nouFiles)

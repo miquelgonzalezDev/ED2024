@@ -180,7 +180,7 @@ class GrafHash:
             return None
         return len(self.__in[clau])
 
-    def caminoMasCorto(self, n1, n2):
+    def camiMesCurt(self, n1, n2):
         """
         Devuelve el camino más corto entre 'n1' y 'n2' usando Dijkstra.
         """
@@ -237,13 +237,13 @@ class GrafHash:
         """Devuelve las claves de los nodos del grafo."""
         return self.__nodes.keys()
 
-    def gradoPesadoOut(self, clau):
+    def grauPesOut(self, clau):
         """Devuelve la suma de pesos de las aristas salientes de un nodo."""
         if clau not in self.__out:
             return None
         return sum(self.__out[clau].values())
 
-    def gradoPesadoIn(self, clau):
+    def grauPesIn(self, clau):
         """Devuelve la suma de pesos de las aristas entrantes de un nodo."""
         if not self.es_digraf():
             return self.gradoPesadoOut(clau)

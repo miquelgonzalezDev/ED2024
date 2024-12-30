@@ -1,10 +1,11 @@
 class ElementData:
-    __slots__ = "__fileName", "__title", "__artist", "__album", "__composer", "__genre", "__date", "__comment", "__duration"
+    __slots__ = ["__fileName", "__title", "__artist", "__album", "__composer", "__genre", "__date", "__comment", "__duration"]
 
     def __init__(self, title="", artist="", album="", composer="", genre="", date="", comment="", duration="", filename=""):
+        # Ensure filename is provided during initialization
         if not filename:
             raise ValueError("Filename is required")
-        self.__fileName = filename
+        self.__fileName = filename  # filename is set once in __init__ and cannot be modified
         self.__title = title
         self.__artist = artist
         self.__album = album
@@ -13,40 +14,32 @@ class ElementData:
         self.__date = date
         self.__comment = comment
         self.__duration = duration
-    def items(self):
-        return {
-            "title": self.title,
-            "artist": self.artist,
-            "album": self.album,
-            "composer": self.composer,
-            "genre": self.genre,
-            "date": self.date,
-            "comment": self.comment,
-            "duration": self.duration,
-            "filename": self.fileName
-        }.items()
-    def __hash__(self):
-        return hash(self.__fileName)
-
+    
+    def __repr__(self):
+        return f"ElementData(filename={self.__fileName}, title={self.__title}, artist={self.__artist}, album={self.__album})"
+    
+    def __str__(self):
+        return (f"ElementData(filename={self.__fileName}, "
+                f"title={self.__title}, artist={self.__artist}, "
+                f"album={self.__album}, composer={self.__composer}, "
+                f"genre={self.__genre}, date={self.__date}, "
+                f"comment={self.__comment}, duration={self.__duration})")
+    
     def __eq__(self, other):
+        # Ensure comparison works based on filename
         if not isinstance(other, ElementData):
-            return NotImplemented
-        return self.__fileName == other.__fileName
-
+            return False
+        return self.__fileName == other.fileName
+                
     def __ne__(self, other):
         return not self.__eq__(other)
 
-    def __iter__(self):
-        return iter((self.__title, self.__artist, self.__album, self.__composer,
-                     self.__genre, self.__date, self.__comment, self.__duration, self.__fileName))
-
     def __lt__(self, other):
-        if not isinstance(other, ElementData):
-            return NotImplemented
-        return self.__fileName < other.__fileName
+        return self.__fileName < other.fileName
 
-    def __repr__(self):
-        return f"ElementData(filename={self.__fileName}, title={self.__title}, artist={self.__artist}, album={self.__album})"
+    def __hash__(self):
+        # Hash should be based only on the filename, which is immutable
+        return hash(self.__fileName)
 
     @property
     def fileName(self) -> str:
@@ -54,6 +47,7 @@ class ElementData:
 
     @fileName.setter
     def fileName(self, new_filename: str):
+        # If trying to change the filename, raise a ValueError since it's immutable
         raise ValueError("Cannot change the filename after it has been set")
 
     @property

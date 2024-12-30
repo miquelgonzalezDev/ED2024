@@ -3,12 +3,15 @@ import cfg
 from VideoID import VideoID
 from VideoPlayer import VideoPlayer
 
-
 class PlayList:
-    def __init__(self, video_id: VideoID, video_player: VideoPlayer):
-        self.video_id = video_id
-        self.video_player = video_player
-        self.videos = []  # List of UUIDs
+    __slots__ = ["__video_id", "__video_player", "__videos"]
+    
+    def __init__(self, obj_video_id: VideoID, obj_video_player: VideoPlayer):
+        if not isinstance(obj_video_id, VideoID) or not isinstance(obj_video_player, VideoPlayer):
+            raise NotImplementedError("Invalid arguments: obj_video_id must be VideoID and obj_video_player must be VideoPlayer")
+        self.__video_id = obj_video_id
+        self.__video_player = obj_video_player
+        self.__videos = []
 
     def load_file(self, file: str):
         """Load an M3U file and populate the playlist with valid video UUIDs."""
@@ -26,71 +29,71 @@ class PlayList:
                     line = line.strip()
                     if not line or line.startswith("#"):
                         continue  # Skip empty lines and comments
-
+                    
                     # Validate if the file ends with ".mp4" and exists
                     if line.endswith(".mp4"):
                         full_path = os.path.join(cfg.get_root(), line)
                         canonical_path = cfg.get_canonical_pathfile(full_path)
-
+                        
                         # Get the UUID for the file if it exists in the collection
-                        uuid = self.video_id.get_uuid(canonical_path)
-
-                        if uuid and uuid not in self.videos:  # Only add if the UUID is not already in the playlist
+                        uuid = self.__video_id.get_uuid(canonical_path)
+                        
+                        if uuid and uuid not in self.__videos:  # Only add if the UUID is not already in the playlist
                             new_videos.append(uuid)
                         elif not uuid:
                             print(f"Warning: File '{line}' does not exist in the collection. Skipping.")
                     else:
                         print(f"Warning: Invalid file '{line}' (not an MP4 file). Skipping.")
-
+                
                 # Append new videos to the existing playlist
                 if new_videos:
-                    self.videos.extend(new_videos)
+                    self.__videos.extend(new_videos)
                     print(f"Added {len(new_videos)} new videos to the playlist.")
                 else:
                     print("No valid videos found in the M3U file.")
-
+                    
         except Exception as e:
             print(f"Unexpected error reading M3U file: {e}")
-
+    
     def play(self, mode=0):
         """Play all videos in the playlist."""
-        if not self.videos:
+        if not self.__videos:
             print("The playlist is empty. No videos to play.")
             return
 
-        for uuid in self.videos:
-            self.video_player.play_video(uuid, mode)
+        for uuid in self.__videos:
+            self.__video_player.play_video(uuid, mode)
 
     def add_video_at_end(self, uuid: str):
         """Add a video to the end of the playlist."""
         if uuid not in self.videos:
-            self.videos.append(uuid)
+            self.__videos.append(uuid)
         else:
             print(f"Video with UUID '{uuid}' is already in the playlist.")
 
     def remove_first_video(self):
         """Remove the first video in the playlist."""
-        if self.videos:
-            self.videos.pop(0)
+        if self.__videos:
+            self.__videos.pop(0)
         else:
             print("The playlist is empty. No video to remove.")
 
     def remove_last_video(self):
         """Remove the last video in the playlist."""
-        if self.videos:
-            self.videos.pop()
+        if self.__videos:
+            self.__videos.pop()
         else:
             print("The playlist is empty. No video to remove.")
 
     def __len__(self):
-        return len(self.videos)
+        return len(self.__videos)
 
     def __str__(self):
-        return f"PlayList with {len(self.videos)} videos: {self.videos}"
+        return f"PlayList with {len(self.__videos)} videos: {self.__videos}"
 
     def __repr__(self):
-        return f"PlayList({self.videos})"  # Representing list of video UUIDs
-
+        return f"PlayList({self.__videos})"  # Representing list of video UUIDs
+    
     def __iter__(self):
         # Make PlayList iterable over the videos
-        return iter(self.videos)
+        return iter(self.__videos)

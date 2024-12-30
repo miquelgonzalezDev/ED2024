@@ -5,8 +5,9 @@ import math
 from GrafHash import GrafHash
 from ElementData import ElementData
 
-
 class VideoData:
+    __slots__ = ["graph"]
+    
     def __init__(self):
         self.graph = GrafHash()
 
@@ -19,7 +20,7 @@ class VideoData:
     def remove_video(self, uuid: str):
         if uuid in self.graph:
             del self.graph[uuid]
-
+    
     def load_metadata(self, uuid: str):
         if uuid in self.graph:
             file = self.graph[uuid].fileName
@@ -42,15 +43,26 @@ class VideoData:
                     print(f"Error loading metadata for UUID {uuid}: {e}")
 
     def get_metadata(self, uuid: str):
+        # Ensure the UUID exists in the graph
+        if uuid not in self.graph:
+            print(f"Warning: UUID {uuid} not found in the graph.")
+            return None
         return self.graph.get(uuid)
 
     def get_field(self, uuid: str, field: str):
         element = self.get_metadata(uuid)
         if element:
-            return getattr(element, field, None)
+            # Ensure the field exists in the ElementData
+            if hasattr(element, field):
+                return getattr(element, field, None)
+            else:
+                print(f"Warning: Field {field} not found in ElementData.")
+                return None
         return None
 
     def get_filename(self, uuid: str) -> str:
+        # Debugging line to ensure UUID exists and has valid metadata
+        print(f"Getting filename for UUID {uuid}")
         return self.get_field(uuid, "fileName")
 
     def get_duration(self, uuid: str) -> int:
@@ -79,11 +91,14 @@ class VideoData:
 
     def __len__(self):
         return len(self.graph)
-
+    
     def __iter__(self):
-        # The iterator now returns the file paths of the videos
         for vertex in self.graph:
             yield self.graph[vertex].fileName
-
+    
     def __repr__(self):
         return f"VideoData(graph={repr(self.graph)})"
+    
+    def __str__(self):
+        video_files = [self.graph[vertex].fileName for vertex in self.graph]
+        return f"VideoData with {len(self.graph)} videos: {video_files}"
