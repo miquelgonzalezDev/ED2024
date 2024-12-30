@@ -4,7 +4,7 @@ import math
 
 from GrafHash import GrafHash
 from ElementData import ElementData
-
+import cfg
 
 class VideoData:
     __slots__ = ["graph"]
@@ -15,11 +15,13 @@ class VideoData:
     def add_video(self, uuid: str, file: str):
         if not uuid or not file:
             return None
-        #check if the file exists
+        if not isinstance(uuid, str) or not isinstance(file, str):
+            raise ValueError("UUID and file must be strings")
 
-        self.graph.insert_vertex(uuid, ElementData(filename=file))
 
-
+        file = os.path.join(cfg.get_root(), file)
+        element = ElementData(filename=file)
+        self.graph.insert_vertex(uuid, element)
     def remove_video(self, uuid: str):
         if uuid in self.graph:
             del self.graph[uuid]
@@ -29,20 +31,18 @@ class VideoData:
             file = self.graph[uuid].fileName
             if os.path.exists(file):
                 try:
-                    tag = TinyTag.get(file)
+                    metadata = TinyTag.get(file)
                     element = self.graph[uuid]
-                    element.title = tag.title if tag.title else element.title
-                    element.artist = tag.artist if tag.artist else element.artist
-                    element.album = tag.album if tag.album else element.album
-                    element.composer = tag.composer if hasattr(tag, 'composer') and tag.composer else element.composer
-                    element.genre = tag.genre if tag.genre else element.genre
-                    element.date = tag.year if tag.year else element.date
-                    element.comment = tag.comment if tag.comment else element.comment
-                    element.duration = int(math.ceil(tag.duration)) if tag.duration else element.duration
-                    element.fileName = file
+                    element.duration = int(math.ceil(metadata.duration)) if metadata.duration else element.duration
+                    element.title = metadata.title if metadata.title else "None"
+                    element.album = metadata.album if metadata.album else "None"
+                    element.artist = metadata.artist if metadata.artist else "None"
+                    element.composer = metadata.composer if metadata.composer else "None"
+                    element.genre = metadata.genre if metadata.genre else "None"
+                    element.date = metadata.year if metadata.year else "None"
+                    element.comment = metadata.comment if metadata.comment else "None"
                 except Exception as e:
                     print(f"Error loading metadata for UUID {uuid}: {e}")
-
     def get_metadata(self, uuid: str):
         # Ensure the UUID exists in the graph
         if uuid not in self.graph:

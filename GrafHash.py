@@ -113,6 +113,7 @@ class GrafHash:
         self.__out[clau] = {}
         if self.es_digraf():
             self.__in[clau] = {}
+        print("Insertado vértice:", vertex)
         return vertex
 
     def get(self, clau):

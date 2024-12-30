@@ -16,7 +16,7 @@ class SearchMetadata:
         result = []
         if not isinstance(min_duration, (int, float)) or not isinstance(max_duration, (int, float)):
             return result
-        for uuid in self.__video_data:
+        for uuid in self.__video_data.graph.keys():
             duration = self.__video_data.get_duration(uuid)
             print(f"UUID: {uuid}, Duration: {duration}")
             if duration is not None and min_duration <= int(duration) <= max_duration:

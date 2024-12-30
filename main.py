@@ -175,6 +175,9 @@ def main():
         print(f"Resultados de búsqueda por comentario: {results_comment}")
         print(f"Resultados de búsqueda por duración: {results_duration}")
 
+    # Print nodos finales
+    # Print nodos finales
+    # Print the entire graph structure
 
 if __name__ == "__main__":
     main()
