@@ -1,26 +1,22 @@
+# PlayList.py
 import os
 import cfg
 from VideoID import VideoID
 from VideoPlayer import VideoPlayer
 
-
 class PlayList:
     __slots__ = ["__video_id", "__video_player", "__videos"]
 
-    def __init__(self, obj_video_id: VideoID=None, obj_video_player: VideoPlayer = None):
+    def __init__(self, obj_video_id: VideoID = None, obj_video_player: VideoPlayer = None):
         if not isinstance(obj_video_id, VideoID) or not isinstance(obj_video_player, VideoPlayer):
-            raise NotImplementedError(
-                "Invalid arguments: obj_video_id must be VideoID and obj_video_player must be VideoPlayer")
+            raise NotImplementedError("Invalid arguments: obj_video_id must be VideoID and obj_video_player must be VideoPlayer")
         self.__video_id = obj_video_id
         self.__video_player = obj_video_player
         self.__videos = []
 
     def load_file(self, file: str):
-        """Load an M3U file and populate the playlist with valid video UUIDs."""
         if not file.endswith('.m3u'):
             return
-
-
         try:
             self.__videos = []
             with open(file, 'r', encoding='utf-8', errors='ignore') as f:
@@ -35,38 +31,30 @@ class PlayList:
                             if uuid not in self.__videos:
                                 self.__videos.append(uuid)
                                 change = True
-
                 if not change:
                     return
-
         except FileNotFoundError:
             raise FileNotFoundError(f"El fitxer {file} no es va trobar.")
         except Exception as e:
             print(f"Unexpected error reading M3U file: {e}")
 
-
     def play(self, mode=0):
-        """Play all videos in the playlist."""
         if not self.__videos:
             print("The playlist is empty. No videos to play.")
             return
-
         for uuid in self.__videos:
             self.__video_player.play_video(uuid, mode)
 
     def add_video_at_end(self, uuid: str):
-        """Add a video to the end of the playlist."""
         self.__videos.append(uuid)
 
     def remove_first_video(self):
-        """Remove the first video in the playlist."""
         if self.__videos:
             self.__videos.pop(0)
         else:
             print("The playlist is empty. No video to remove.")
 
     def remove_last_video(self):
-        """Remove the last video in the playlist."""
         if self.__videos:
             self.__videos.pop()
         else:
@@ -79,8 +67,7 @@ class PlayList:
         return f"PlayList with {len(self.__videos)} videos: {self.__videos}"
 
     def __repr__(self):
-        return f"PlayList({self.__videos})"  # Representing list of video UUIDs
+        return f"PlayList({self.__videos})"
 
     def __iter__(self):
-        # Make PlayList iterable over the videos
         return iter(self.__videos)
