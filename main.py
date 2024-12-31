@@ -4,40 +4,40 @@ main.py : ** ONLY-INFO ** Aquí teniu els comentaris del main.py
 """
 
 """
-    Test validació de la part II del projecte      
-    ============================================= 
+    Test validació de la part II del projecte
+    =============================================
 
-    Llista de comprovació inicial (MANUAL!):      
-     - Tots els arxius `*.py` inclouen import cfg 
+    Llista de comprovació inicial (MANUAL!):
+     - Tots els arxius `*.py` inclouen import cfg
 
-    Llista de requisits de les classes:           
-     - VideoPlayer: constructor rep un objecte    
-        VideoData --> VideoPlayer(video_data)     
-     - PlayList: constructor rep dos objectes     
-        VideoID, VideoPlayer -->                  
-                  PlayList(video_id,video_player) 
-     - SearchMetadata: constructor rep un objecte 
-        VideoData --> SearchMetadata(video_data)  
-     - VideoData: afegir get_filename(uuid) que   
-        retorna el string del filename guardat    
-     - VideoData: cal implementer el mètode       
-        per a obtenir la longitut: __len()__      
-     - VideoID: cal implementer el mètode         
-        per a obtenir la longitut: __len()__      
-     - PlayList: cal implementer el mètode        
-        per a obtenir la longitut: __len()__      
-     - Totes les classes de les que es farà test  
-        han d'implementar el mètode __str__()     
+    Llista de requisits de les classes:
+     - VideoPlayer: constructor rep un objecte
+        VideoData --> VideoPlayer(video_data)
+     - PlayList: constructor rep dos objectes
+        VideoID, VideoPlayer -->
+                  PlayList(video_id,video_player)
+     - SearchMetadata: constructor rep un objecte
+        VideoData --> SearchMetadata(video_data)
+     - VideoData: afegir get_filename(uuid) que
+        retorna el string del filename guardat
+     - VideoData: cal implementer el mètode
+        per a obtenir la longitut: __len()__
+     - VideoID: cal implementer el mètode
+        per a obtenir la longitut: __len()__
+     - PlayList: cal implementer el mètode
+        per a obtenir la longitut: __len()__
+     - Totes les classes de les que es farà test
+        han d'implementar el mètode __str__()
 
-    Llista d'arxius necessaris pels tests:        
-       * VideoFiles.py                            
-       * VideoID.py                               
-       * GrafHash.py                              
-       * ElementData.py                           
-       * VideoData.py                             
-       * VideoPlayer.py                           
-       * PlayList.py                              
-       * SearchMetadata.py                        
+    Llista d'arxius necessaris pels tests:
+       * VideoFiles.py
+       * VideoID.py
+       * GrafHash.py
+       * ElementData.py
+       * VideoData.py
+       * VideoPlayer.py
+       * PlayList.py
+       * SearchMetadata.py
 """
 
 from VideoFiles import VideoFiles
@@ -76,7 +76,6 @@ def main():
 
     # 3. Cargar metadatos
     print("\nCargando metadatos...")
-
 
     for uuid in video_data._VideoData__graph.keys():
         try:
@@ -134,6 +133,20 @@ def main():
         playlist.add_video_at_end(first_uuid)
         print(f"PlayList contiene {len(playlist)} videos.")
         #playlist.play()
+
+    # Pruebas de read_list
+    print("\nPruebas de read_list:")
+    uuid_list = [uuid for uuid in video_data._VideoData__graph.keys()]
+    playlist.read_list(uuid_list)
+    print(f"PlayList después de read_list contiene {len(playlist)} videos.")
+    print(playlist)
+
+    # Pruebas de read_playlist
+    print("\nPruebas de read_playlist:")
+    video_data.read_playlist(playlist)
+    print("Grafo después de read_playlist:")
+    for uuid in video_data._VideoData__graph.keys():
+        print(f"UUID: {uuid}, Edges: {video_data._VideoData__graph.edges_out(uuid)}")
 
     # 7. Pruebas de SearchMetadata
     print("\nPruebas de SearchMetadata:")
