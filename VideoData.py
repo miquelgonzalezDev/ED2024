@@ -1,8 +1,8 @@
+# VideoData.py
 import os
-from importlib.metadata import metadata
-
 from tinytag import TinyTag
 import math
+from collections import deque
 
 from GrafHash import GrafHash
 from ElementData import ElementData
@@ -23,7 +23,7 @@ class VideoData:
         file = os.path.join(cfg.get_root(), file)
         element = ElementData(filename=file)
         self.__graph.insert_vertex(uuid, element)
-        self.__graph.insert_edge(uuid, uuid)
+
     def remove_video(self, uuid: str):
         if uuid in self.__graph:
             del self.__graph[uuid]
@@ -106,6 +106,52 @@ class VideoData:
                     self.__graph.insert_edge(n1, n2, self.__graph.edges_out(n1)[n2] + 1)
                 else:
                     self.__graph.insert_edge(n1, n2, 1)
+
+    def get_video_rank(self, uuid: str) -> int:
+        if uuid not in self.__graph:
+            return 0
+        rank = 0
+        for neighbor, weight in self.__graph.edges_out(uuid).items():
+            rank += weight
+        for neighbor, weight in self.__graph.edges_in(uuid).items():
+            rank += weight
+        return rank
+
+    def get_next_videos(self, uuid: str):
+        if uuid not in self.__graph:
+            return iter([])
+        return iter(self.__graph.edges_out(uuid).items())
+
+    def get_previous_videos(self, uuid: str):
+        if uuid not in self.__graph:
+            return iter([])
+        return iter(self.__graph.edges_in(uuid).items())
+
+    def get_video_distance(self, uuid1: str, uuid2: str) -> (int, int):
+        if uuid1 not in self.__graph or uuid2 not in self.__graph:
+            return (0, 0)
+
+        distance, predecessor = self.__graph.dijkstraAvanzado(uuid1, uuid2)
+
+        if distance == float('inf'):
+            return (0, 0)
+
+        # Calculate the number of edges and the total weight
+        num_edges = 0
+        total_weight = 0
+        current = uuid2
+
+        while current != uuid1:
+            prev = predecessor.get(current)
+            if prev is None:
+                return (0, 0)
+            total_weight += self.__graph.edges_out(prev)[current]
+            num_edges += 1
+            current = prev
+
+        return (num_edges, total_weight)
+
+
     def __len__(self):
         return len(self.__graph)
 
