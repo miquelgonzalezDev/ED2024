@@ -4,7 +4,7 @@ from VideoData import VideoData
 class SearchMetadata:
     __slots__ = ['__video_data']
 
-    def __init__(self, obj_video_data: VideoData):
+    def __init__(self, obj_video_data: VideoData=None):
         if not isinstance(obj_video_data, VideoData):
             raise NotImplementedError("Invalid argument: obj_video_data must be VideoData")
         self.__video_data = obj_video_data

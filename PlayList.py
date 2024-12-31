@@ -7,7 +7,7 @@ from VideoPlayer import VideoPlayer
 class PlayList:
     __slots__ = ["__video_id", "__video_player", "__videos"]
 
-    def __init__(self, obj_video_id: VideoID, obj_video_player: VideoPlayer):
+    def __init__(self, obj_video_id: VideoID=None, obj_video_player: VideoPlayer = None):
         if not isinstance(obj_video_id, VideoID) or not isinstance(obj_video_player, VideoPlayer):
             raise NotImplementedError(
                 "Invalid arguments: obj_video_id must be VideoID and obj_video_player must be VideoPlayer")

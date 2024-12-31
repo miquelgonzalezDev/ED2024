@@ -6,7 +6,7 @@ from VideoData import VideoData
 class VideoPlayer:
     __slots__ = ["__video_data"]
 
-    def __init__(self, video_data: VideoData):
+    def __init__(self, video_data: VideoData = None):
         if not isinstance(video_data, VideoData):
             raise NotImplementedError("Invalid argument: video_data must be VideoData")
 
