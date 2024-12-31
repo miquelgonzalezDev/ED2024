@@ -17,41 +17,33 @@ class PlayList:
 
     def load_file(self, file: str):
         """Load an M3U file and populate the playlist with valid video UUIDs."""
-        if not file:
-            print("No file path provided.")
-            return
-
-        if not os.path.exists(file):
-            raise FileNotFoundError(f"The file '{file}' does not exist.")
         if not file.endswith('.m3u'):
             return
+
+
         try:
-            with open(file, "r", encoding="utf-8",errors="ignore") as f:
-                self.__videos = []
+            self.__videos = []
+            with open(file, 'r', encoding='utf-8', errors='ignore') as f:
+                change = False
                 for line in f:
                     line = line.strip()
+                    videoname = line
+                    print(videoname)
+                    if line.endswith(".mp4"):
+                        uuid = self.__video_id.get_uuid(videoname)
+                        if uuid:
+                            if uuid not in self.__videos:
+                                self.__videos.append(uuid)
+                                change = True
 
-                    # Validate if the file ends with ".mp4" and exists
-                    if not line.startswith("#"):
-                        if line.endswith(".mp4"):
-                            VideoName = line
-                            print(VideoName, "VideoName")
-                            # Get the UUID for the file if it exists in the collection
+                if not change:
+                    return
 
-                            uuid = self.__video_id.get_uuid(VideoName)
-                            print(uuid, "uuid")
-                            if uuid:
-                                if uuid not in self.__videos:
-                                    self.__videos.append(uuid)
-                                if uuid in self.__videos:
-                                    print(f"Warning: Video with UUID '{uuid}' is already in the playlist. Skipping.")
-                        else:
-                            print(f"Warning: Invalid file '{line}' (not an MP4 file). Skipping.")
-
-
-
+        except FileNotFoundError:
+            raise FileNotFoundError(f"El fitxer {file} no es va trobar.")
         except Exception as e:
             print(f"Unexpected error reading M3U file: {e}")
+
 
     def play(self, mode=0):
         """Play all videos in the playlist."""
@@ -64,10 +56,7 @@ class PlayList:
 
     def add_video_at_end(self, uuid: str):
         """Add a video to the end of the playlist."""
-        if uuid not in self.__videos:
-            self.__videos.append(uuid)
-        else:
-            print(f"Video with UUID '{uuid}' is already in the playlist.")
+        self.__videos.append(uuid)
 
     def remove_first_video(self):
         """Remove the first video in the playlist."""

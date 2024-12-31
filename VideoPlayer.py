@@ -9,6 +9,7 @@ class VideoPlayer:
     def __init__(self, video_data: VideoData):
         if not isinstance(video_data, VideoData):
             raise NotImplementedError("Invalid argument: video_data must be VideoData")
+
         self.__video_data = video_data
 
     def __repr__(self):
