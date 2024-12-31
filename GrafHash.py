@@ -89,12 +89,11 @@ class GrafHash:
 
     def edges_out(self, x):
         """Itera sobre todos los vecinos de salida del nodo x."""
-        return iter(self.__out[x].items())
+        return self.__out[x]
 
     def edges_in(self, x):
         """Itera sobre todos los vecinos de entrada del nodo x."""
-        return iter(self.__in[x].items())
-
+        return self.__in[x]
     def es_digraf(self):
         """Verifica si el grafo es dirigido."""
         return self.__out != self.__in
@@ -113,7 +112,7 @@ class GrafHash:
         self.__out[clau] = {}
         if self.es_digraf():
             self.__in[clau] = {}
-        print("Insertado vértice:", vertex)
+
         return vertex
 
     def get(self, clau):

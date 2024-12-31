@@ -23,7 +23,7 @@ class VideoData:
         file = os.path.join(cfg.get_root(), file)
         element = ElementData(filename=file)
         self.__graph.insert_vertex(uuid, element)
-
+        self.__graph.insert_edge(uuid, uuid)
     def remove_video(self, uuid: str):
         if uuid in self.__graph:
             del self.__graph[uuid]
@@ -97,6 +97,15 @@ class VideoData:
     def get_comment(self, uuid: str) -> str:
         return self.get_field(uuid, "comment")
 
+    def read_playlist(self, obj_playlist):
+        for i in range(len(obj_playlist) - 1):
+            n1 = obj_playlist[i]
+            n2 = obj_playlist[i + 1]
+            if n1 in self.__graph and n2 in self.__graph:
+                if n2 in self.__graph.edges_out(n1):
+                    self.__graph.insert_edge(n1, n2, self.__graph.edges_out(n1)[n2] + 1)
+                else:
+                    self.__graph.insert_edge(n1, n2, 1)
     def __len__(self):
         return len(self.__graph)
 

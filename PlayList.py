@@ -60,6 +60,13 @@ class PlayList:
         else:
             print("The playlist is empty. No video to remove.")
 
+    def read_list(self, p_llista: list):
+        if not p_llista:
+            return
+        for uuid in p_llista:
+            if uuid not in self.__videos:
+                self.__videos.append(uuid)
+
     def __len__(self):
         return len(self.__videos)
 
