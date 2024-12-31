@@ -10,10 +10,10 @@ import cfg
 
 
 class VideoData:
-    __slots__ = ["graph"]
+    __slots__ = ["__graph"]
 
     def __init__(self):
-        self.graph = GrafHash()
+        self.__graph = GrafHash()
 
     def add_video(self, uuid: str, file: str):
         if not uuid or not file:
@@ -22,22 +22,21 @@ class VideoData:
             return None
         file = os.path.join(cfg.get_root(), file)
         element = ElementData(filename=file)
-        self.graph.insert_vertex(uuid, element)
+        self.__graph.insert_vertex(uuid, element)
 
     def remove_video(self, uuid: str):
-        if uuid in self.graph:
-            del self.graph[uuid]
+        if uuid in self.__graph:
+            del self.__graph[uuid]
 
     def load_metadata(self, uuid: str):
-        if uuid in self.graph:
-            file = self.graph[uuid].fileName
+        if uuid in self.__graph:
+            file = self.__graph[uuid].fileName
             file = os.path.join(cfg.get_root(), file)
             metadata = TinyTag.get(file)
 
             if metadata:
                 try:
-
-                    element = self.graph[uuid]
+                    element = self.__graph[uuid]
                     element.duration = int(math.ceil(metadata.duration)) if metadata.duration else element.duration
                     element.title = metadata.title if metadata.title else "None"
                     element.album = metadata.album if metadata.album else "None"
@@ -53,16 +52,14 @@ class VideoData:
                 self.remove_video(uuid)
 
     def get_metadata(self, uuid: str):
-        # Ensure the UUID exists in the graph
-        if uuid not in self.graph:
+        if uuid not in self.__graph:
             print(f"Warning: UUID {uuid} not found in the graph.")
             return None
-        return self.graph.get(uuid)
+        return self.__graph.get(uuid)
 
     def get_field(self, uuid: str, field: str):
         element = self.get_metadata(uuid)
         if element:
-            # Ensure the field exists in the ElementData
             if hasattr(element, field):
                 return getattr(element, field, None)
             else:
@@ -71,7 +68,6 @@ class VideoData:
         return None
 
     def get_filename(self, uuid: str) -> str:
-        # Debugging line to ensure UUID exists and has valid metadata
         print(f"Getting filename for UUID {uuid}")
         return self.get_field(uuid, "fileName")
 
@@ -100,15 +96,15 @@ class VideoData:
         return self.get_field(uuid, "comment")
 
     def __len__(self):
-        return len(self.graph)
+        return len(self.__graph)
 
     def __iter__(self):
-        for vertex in self.graph:
-            yield self.graph[vertex].fileName
+        for vertex in self.__graph:
+            yield self.__graph[vertex].fileName
 
     def __repr__(self):
-        return f"VideoData(graph={repr(self.graph)})"
+        return f"VideoData(graph={repr(self.__graph)})"
 
     def __str__(self):
-        video_files = [self.graph[vertex].fileName for vertex in self.graph]
-        return f"VideoData with {len(self.graph)} videos: {video_files}"
+        video_files = [self.__graph[vertex].fileName for vertex in self.__graph]
+        return f"VideoData with {len(self.__graph)} videos: {video_files}"

@@ -1,14 +1,16 @@
-import cfg
+# SearchMetadata.py
 from VideoData import VideoData
 
 class SearchMetadata:
     __slots__ = ['__video_data']
 
     def __init__(self, obj_video_data: VideoData=None):
-        if not isinstance(obj_video_data, VideoData):
+        try:
+            if not isinstance(obj_video_data, VideoData):
+                raise TypeError
+            self.__video_data = obj_video_data
+        except TypeError:
             raise NotImplementedError("Invalid argument: obj_video_data must be VideoData")
-        self.__video_data = obj_video_data
-
     def __repr__(self):
         return f"SearchMetadata(video_data={repr(self.__video_data)})"
 
@@ -16,7 +18,7 @@ class SearchMetadata:
         result = []
         if not isinstance(min_duration, (int, float)) or not isinstance(max_duration, (int, float)):
             return result
-        for uuid in self.__video_data.graph.keys():
+        for uuid in self.__video_data._VideoData__graph.keys():
             duration = self.__video_data.get_duration(uuid)
             print(f"UUID: {uuid}, Duration: {duration}")
             if duration is not None and min_duration <= int(duration) <= max_duration:
@@ -29,7 +31,7 @@ class SearchMetadata:
             print("Error: sub is not a string")
             return result
         sub = sub.lower()
-        for uuid in self.__video_data.graph.keys():
+        for uuid in self.__video_data._VideoData__graph.keys():
             title = self.__video_data.get_title(uuid)
             print(f"UUID: {uuid}, Title: {title}")
             if title and sub in title.lower():
@@ -41,7 +43,7 @@ class SearchMetadata:
         if not isinstance(sub, str):
             return result
         sub = sub.lower()
-        for uuid in self.__video_data.graph.keys():
+        for uuid in self.__video_data._VideoData__graph.keys():
             album = self.__video_data.get_album(uuid)
             print(f"UUID: {uuid}, Album: {album}")
             if album and sub in album.lower():
@@ -53,7 +55,7 @@ class SearchMetadata:
         if not isinstance(sub, str):
             return result
         sub = sub.lower()
-        for uuid in self.__video_data.graph.keys():
+        for uuid in self.__video_data._VideoData__graph.keys():
             artist = self.__video_data.get_artist(uuid)
             print(f"UUID: {uuid}, Artist: {artist}")
             if artist and sub in artist.lower():
@@ -65,7 +67,7 @@ class SearchMetadata:
         if not isinstance(sub, str):
             return result
         sub = sub.lower()
-        for uuid in self.__video_data.graph.keys():
+        for uuid in self.__video_data._VideoData__graph.keys():
             composer = self.__video_data.get_composer(uuid)
             print(f"UUID: {uuid}, Composer: {composer}")
             if composer and sub in composer.lower():
@@ -77,7 +79,7 @@ class SearchMetadata:
         if not isinstance(sub, str):
             return result
         sub = sub.lower()
-        for uuid in self.__video_data.graph.keys():
+        for uuid in self.__video_data._VideoData__graph.keys():
             genre = self.__video_data.get_genre(uuid)
             print(f"UUID: {uuid}, Genre: {genre}")
             if genre and sub in genre.lower():
@@ -89,9 +91,9 @@ class SearchMetadata:
         if not isinstance(sub, str):
             return result
         sub = sub.lower()
-        for uuid in self.__video_data.graph.keys():
+        for uuid in self.__video_data._VideoData__graph.keys():
             date = self.__video_data.get_date(uuid)
-            print(f"UUID: {uuid}, Date: {date}")  # Agregar impresión de depuración
+            print(f"UUID: {uuid}, Date: {date}")
             if date and sub in str(date).lower():
                 result.append(uuid)
         return result
@@ -101,46 +103,39 @@ class SearchMetadata:
         if not isinstance(sub, str):
             return result
         sub = sub.lower()
-        for uuid in self.__video_data.graph.keys():
+        for uuid in self.__video_data._VideoData__graph.keys():
             comment = self.__video_data.get_comment(uuid)
-            print(f"UUID: {uuid}, Comment: {comment}")  # Agregar impresión de depuración
+            print(f"UUID: {uuid}, Comment: {comment}")
             if comment and sub in comment.lower():
                 result.append(uuid)
         return result
 
     def and_operator(self, list1: list, list2: list) -> list:
-        """Return the intersection of two lists."""
         if not list1 or not list2:
             return []
         return list(set(list1) & set(list2))
 
     def or_operator(self, list1: list, list2: list) -> list:
-        """Return the union of two lists."""
         if not list1 and not list2:
             return []
         return list(set(list1) | set(list2))
 
     def complex_search(self, filters: dict) -> list:
-        """Search with multiple filters applied."""
         if not filters:
             return []
-
-        results = set(self.__video_data)  # Start with all videos
+        results = set(self.__video_data._VideoData__graph)  # Start with all videos
         for field, value in filters.items():
             if hasattr(self, field):
                 method = getattr(self, field)
                 result = method(value)
-                # Use intersection to filter results based on all applied filters
                 results &= set(result)
         return list(results)
 
     def debug_test_261(self):
-        return True  # This will enable additional debug information for Test 26.1
+        return True
 
     def debug_test_262(self):
-        return True  # This will enable additional debug information for Test 26.2
+        return True
 
     def __str__(self):
-        return f"SearchMetadata object for VideoData with {len(self.video_data)} videos"
-
-
+        return f"SearchMetadata object for VideoData with {len(self.__video_data)} videos"
