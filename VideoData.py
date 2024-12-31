@@ -1,8 +1,8 @@
+# VideoData.py
 import os
-from importlib.metadata import metadata
-
 from tinytag import TinyTag
 import math
+from collections import deque
 
 from GrafHash import GrafHash
 from ElementData import ElementData
@@ -23,7 +23,7 @@ class VideoData:
         file = os.path.join(cfg.get_root(), file)
         element = ElementData(filename=file)
         self.__graph.insert_vertex(uuid, element)
-        self.__graph.insert_edge(uuid, uuid)
+
     def remove_video(self, uuid: str):
         if uuid in self.__graph:
             del self.__graph[uuid]
@@ -106,6 +106,51 @@ class VideoData:
                     self.__graph.insert_edge(n1, n2, self.__graph.edges_out(n1)[n2] + 1)
                 else:
                     self.__graph.insert_edge(n1, n2, 1)
+
+    def get_video_rank(self, uuid: str) -> int:
+        if uuid not in self.__graph:
+            return 0
+        rank = 0
+        for neighbor, weight in self.__graph.edges_out(uuid).items():
+            rank += weight
+        for neighbor, weight in self.__graph.edges_in(uuid).items():
+            rank += weight
+        return rank
+
+    def get_next_videos(self, uuid: str):
+        if uuid not in self.__graph:
+            return iter([])
+        return iter(self.__graph.edges_out(uuid).items())
+
+    def get_previous_videos(self, uuid: str):
+        if uuid not in self.__graph:
+            return iter([])
+        return iter(self.__graph.edges_in(uuid).items())
+
+    def get_video_distance(self, uuid1: str, uuid2: str) -> (int, int):
+        if uuid1 not in self.__graph or uuid2 not in self.__graph:
+            return (0, 0)
+
+        from collections import deque
+
+        queue = deque([(uuid1, 0, 0)])  # (current_node, total_edges, total_weight)
+        visited = set()
+
+        while queue:
+            current_node, total_edges, total_weight = queue.popleft()
+            print(f"Visiting node: {current_node}, Total edges: {total_edges}, Total weight: {total_weight}")
+
+            if current_node == uuid2:
+                return (total_edges, total_weight)
+
+            if current_node not in visited:
+                visited.add(current_node)
+                for neighbor, weight in self.__graph.edges_out(current_node).items():
+                    if neighbor not in visited:
+                        print(f"Adding neighbor: {neighbor}, Edge weight: {weight}")
+                        queue.append((neighbor, total_edges + 1, total_weight + weight))
+
+        return (0, 0)  # No path exists
     def __len__(self):
         return len(self.__graph)
 

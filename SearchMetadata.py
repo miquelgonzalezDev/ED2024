@@ -137,5 +137,65 @@ class SearchMetadata:
     def debug_test_262(self):
         return True
 
+    def get_similar(self, uuid: str, max_list: int) -> list:
+        if uuid not in self.__video_data._VideoData__graph:
+            return []
+
+        similarities = []
+        for other_uuid in self.__video_data._VideoData__graph:
+            if other_uuid == uuid:
+                continue
+
+            AB_nodes, AB_value = self.__video_data.get_video_distance(uuid, other_uuid)
+            BA_nodes, BA_value = self.__video_data.get_video_distance(other_uuid, uuid)
+
+            AB = (AB_value / AB_nodes) * (self.__video_data.get_video_rank(uuid) / 2) if AB_nodes != 0 else 0
+            BA = (BA_value / BA_nodes) * (self.__video_data.get_video_rank(other_uuid) / 2) if BA_nodes != 0 else 0
+
+            similarity = AB + BA
+            similarities.append((other_uuid, similarity))
+
+        similarities.sort(key=lambda x: (-x[1], x[0]))
+        return [uuid for uuid, _ in similarities[:min(max_list, 25)]]
+
+        def get_auto_play(self, length: int) -> list:
+            if length <= 0:
+                return []
+
+            # Obtenir els N vídeos amb major ranking
+            ranked_videos = sorted(
+                self.__video_data._VideoData__graph.keys(),
+                key=lambda uuid: (-self.__video_data.get_video_rank(uuid), uuid)
+            )[:length]
+
+            # Cercar els N/2 més similars a cadascun
+            similar_videos = set()
+            for uuid in ranked_videos:
+                similar_videos.update(self.get_similar(uuid, length // 2))
+
+            # Unir i limitar la llista a 25 elements
+            total_videos = list(set(ranked_videos).union(similar_videos))[:25]
+
+            # Calcular semblances entre vídeos
+            similarities = {uuid: 0 for uuid in total_videos}
+            for i in total_videos:
+                for j in total_videos:
+                    if i != j:
+                        AB_nodes, AB_value = self.__video_data.get_video_distance(i, j)
+                        BA_nodes, BA_value = self.__video_data.get_video_distance(j, i)
+
+                        AB = (AB_value / AB_nodes) * (self.__video_data.get_video_rank(i) / 2) if AB_nodes != 0 else 0
+                        BA = (BA_value / BA_nodes) * (self.__video_data.get_video_rank(j) / 2) if BA_nodes != 0 else 0
+
+                        similarities[i] += AB + BA
+
+            # Ordenar per semblança individual
+            sorted_videos = sorted(
+                similarities.items(),
+                key=lambda x: (-x[1], x[0])
+            )[:length]
+
+            # Retornar la llista final
+            return [uuid for uuid, _ in sorted_videos] + [None] * (length - len(sorted_videos))
     def __str__(self):
         return f"SearchMetadata object for VideoData with {len(self.__video_data)} videos"

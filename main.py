@@ -183,9 +183,39 @@ def main():
         print(f"Resultados de búsqueda por comentario: {results_comment}")
         print(f"Resultados de búsqueda por duración: {results_duration}")
         print(f"Resultados de búsqueda por archivo: {filename}")
-    # Print nodos finales
-    # Print nodos finales
-    # Print the entire graph structure
+
+        # 8. Pruebas de dijkstraAvanzado y get_video_distance
+        print("\nPruebas de dijkstraAvanzado y get_video_distance:")
+
+        if video_data._VideoData__graph:
+            import random
+            uuid_list = list(video_data._VideoData__graph.keys())
+            if len(uuid_list) > 1:
+                uuid1 = random.choice(uuid_list)
+                uuid2 = random.choice([uuid for uuid in uuid_list if uuid != uuid1])
+
+                # Prueba de dijkstraAvanzado
+                try:
+                    distance, predecessor = video_data._VideoData__graph.dijkstraAvanzado(uuid1, uuid2)
+                    print(f"Distancia de {uuid1} a {uuid2} usando dijkstraAvanzado: {distance}")
+                    print(f"Predecesores: {predecessor}")
+                except Exception as e:
+                    print(f"Error en dijkstraAvanzado entre {uuid1} y {uuid2}: {e}")
+
+                # Prueba de get_video_distance
+                try:
+                    num_edges, total_weight = video_data.get_video_distance(uuid1, uuid2)
+                    print(
+                        f"Distancia de {uuid1} a {uuid2} usando get_video_distance: {num_edges} aristas, {total_weight} peso total")
+                except Exception as e:
+                    print(f"Error en get_video_distance entre {uuid1} y {uuid2}: {e}")
+
+                # Prueba de camiMesCurt
+                try:
+                    shortest_path = video_data._VideoData__graph.camiMesCurt(uuid1, uuid2)
+                    print(f"Camí més curt de {uuid1} a {uuid2} usando camiMesCurt: {shortest_path}")
+                except Exception as e:
+                    print(f"Error en camiMesCurt entre {uuid1} y {uuid2}: {e}")
 
 if __name__ == "__main__":
     main()
