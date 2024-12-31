@@ -48,6 +48,7 @@ from PlayList import PlayList
 from SearchMetadata import SearchMetadata
 import cfg
 from time import sleep
+
 def main():
     # Instanciación de las clases
     video_files = VideoFiles()
@@ -76,13 +77,8 @@ def main():
     # 3. Cargar metadatos
     print("\nCargando metadatos...")
 
-    # Agregar un dato falso
-    fake_uuid = "123e4567-e89b-12d3-a456-426614174000"
-    fake_file = "fake_video.mp4"
-    video_data.add_video(fake_uuid, fake_file)
-    print(f"Archivo falso: {fake_file} -> UUID: {fake_uuid}")
 
-    for uuid in video_data.graph.keys():
+    for uuid in video_data._VideoData__graph.keys():
         try:
             video_data.load_metadata(uuid)
             print(f"Metadatos cargados para UUID: {uuid}")
@@ -91,21 +87,21 @@ def main():
 
     # 4. Mostrar información de los vídeos
     print("\nInformación de los vídeos:")
-    for uuid in video_data.graph.keys():
+    for uuid in video_data._VideoData__graph.keys():
         print(f"- UUID: {uuid}")
         print(f"  Título: {video_data.get_title(uuid)}")
         print(f"  Duración: {video_data.get_duration(uuid)} segundos")
         print(f"  Archivo: {video_data.get_filename(uuid)}")
         print()
     print("\nUUIDs en el grafo:")
-    for uuid in video_data.graph.keys():
+    for uuid in video_data._VideoData__graph.keys():
         print(uuid)
 
     # 5. Pruebas de VideoPlayer
     print("\nPruebas de VideoPlayer:")
     """
-    if video_data.graph:
-        first_uuid = next(iter(video_data.graph.keys()))
+    if video_data._VideoData__graph:
+        first_uuid = next(iter(video_data._VideoData__graph.keys()))
         print(f"Imprimiendo metadatos del primer vídeo (UUID: {first_uuid})...")
         video_player.print_video(first_uuid)
 
@@ -133,18 +129,18 @@ def main():
     playlist.load_file(m3u_file_path)
     print(f"PlayList después de cargar el archivo M3U contiene {len(playlist)} videos.")
     print(playlist)
-    if video_data.graph:
-        first_uuid = next(iter(video_data.graph.keys()))
+    if video_data._VideoData__graph:
+        first_uuid = next(iter(video_data._VideoData__graph.keys()))
         playlist.add_video_at_end(first_uuid)
         print(f"PlayList contiene {len(playlist)} videos.")
         #playlist.play()
 
     # 7. Pruebas de SearchMetadata
     print("\nPruebas de SearchMetadata:")
-    if video_data.graph:
+    if video_data._VideoData__graph:
         #use a random uuid for the testing
         import random
-        first_uuid = random.choice(list(video_data.graph.keys()))  # Use a random UUID for the testing
+        first_uuid = random.choice(list(video_data._VideoData__graph.keys()))  # Use a random UUID for the testing
 
         title = video_data.get_title(first_uuid)
         album = video_data.get_album(first_uuid)
@@ -154,7 +150,7 @@ def main():
         date = video_data.get_date(first_uuid)
         comment = video_data.get_comment(first_uuid)
         duration = video_data.get_duration(first_uuid)
-
+        filename = video_data.get_filename(first_uuid)
 
 
         results_title = search_metadata.title(title)
@@ -165,7 +161,6 @@ def main():
         results_date = search_metadata.date(date)
         results_comment = search_metadata.comment(comment)
         results_duration = search_metadata.duration(duration, duration)
-
         print(f"Resultados de búsqueda por título: {results_title}")
         print(f"Resultados de búsqueda por álbum: {results_album}")
         print(f"Resultados de búsqueda por artista: {results_artist}")
@@ -174,7 +169,7 @@ def main():
         print(f"Resultados de búsqueda por fecha: {results_date}")
         print(f"Resultados de búsqueda por comentario: {results_comment}")
         print(f"Resultados de búsqueda por duración: {results_duration}")
-
+        print(f"Resultados de búsqueda por archivo: {filename}")
     # Print nodos finales
     # Print nodos finales
     # Print the entire graph structure

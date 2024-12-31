@@ -45,7 +45,7 @@ class VideoData:
                     element.genre = metadata.genre if metadata.genre else "None"
                     element.date = metadata.year if metadata.year else "None"
                     element.comment = metadata.comment if metadata.comment else "None"
-
+                    element.fileName = metadata.file_name
                 except Exception as e:
                     print(f"Error loading metadata for UUID {uuid}: {e}")
             else:
@@ -69,7 +69,9 @@ class VideoData:
 
     def get_filename(self, uuid: str) -> str:
         print(f"Getting filename for UUID {uuid}")
-        return self.get_field(uuid, "fileName")
+        if uuid in self.__graph:
+            file = self.__graph[uuid].fileName
+            return os.path.join(cfg.get_root(), file)
 
     def get_duration(self, uuid: str) -> int:
         return self.get_field(uuid, "duration")
